@@ -1,0 +1,509 @@
+{% comment %}
+  section-header-clean.liquid
+  VERSIÓN 7: Ocultar el botón "COMPRAR AHORA" (CTA) en la versión móvil para simplificar el header.
+{% endcomment %}
+
+{% assign menu = section.settings.menu %}
+{% assign menu_items = menu.links %}
+{% assign logo_max_width = section.settings.logo_max_width %}
+{% assign menu_font_size = section.settings.menu_font_size %}
+
+<style>
+  /* --------------------------------------------------------------------------------------------------- */
+  /* --- Estilos Generales y Variables CSS --- */
+  /* --------------------------------------------------------------------------------------------------- */
+  .header-clean-{{ section.id }} {
+    --header-bg: {{ section.settings.header_bg_color }};
+    --header-text: {{ section.settings.header_text_color }};
+    --header-link-hover: {{ section.settings.link_hover_color }};
+    --menu-font-size: {{ menu_font_size }}px; 
+    
+    /* Variables para el botón CTA */
+    --cta-bg: {{ section.settings.cta_bg_color }};
+    --cta-text: {{ section.settings.cta_text_color }};
+    
+    position: relative;
+    z-index: 100;
+    padding: 15px 20px;
+    background-color: var(--header-bg);
+    color: var(--header-text);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  }
+
+  .header-container {
+    max-width: 1400px; 
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center; 
+    min-height: 60px; 
+  }
+
+  /* --- Estructura de Columnas (Desktop) --- */
+  .header-logo-wrapper {
+    flex: 0 0 auto; 
+    max-width: 25%; 
+  }
+
+  .header-nav {
+    flex: 1; 
+    text-align: center;
+  }
+  
+  .header-cta-column {
+    flex: 0 0 auto; 
+    max-width: 25%; 
+    display: flex;
+    justify-content: flex-end;
+    align-items: center; 
+  }
+
+  /* --------------------------------------------------------------------------------------------------- */
+  /* --- 1. Logo, Menú Desktop, Botón CTA Styles (Mantenidos) --- */
+  /* --------------------------------------------------------------------------------------------------- */
+  
+  /* Logo */
+  .header-logo-link {
+    display: inline-block;
+    text-decoration: none;
+    color: var(--header-text);
+    font-size: 30px; 
+    font-weight: 700;
+    text-transform: uppercase;
+    max-width: {{ logo_max_width }}px;
+    line-height: 1; 
+  }
+
+  .header-logo-link .logo-image {
+    max-width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  /* Menú Desktop */
+  .header-nav ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    justify-content: center; 
+    gap: 30px; 
+  }
+
+  .header-nav a {
+    text-decoration: none;
+    color: var(--header-text);
+    font-size: var(--menu-font-size); 
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding-bottom: 5px;
+    transition: color 0.3s, border-bottom 0.3s;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap; 
+  }
+
+  .header-nav a:hover {
+    color: var(--header-link-hover);
+    border-bottom-color: var(--header-link-hover);
+  }
+
+  /* Botón CTA */
+  .header-cta-button {
+    display: inline-block;
+    text-decoration: none;
+    padding: 10px 20px;
+    background-color: var(--cta-bg);
+    color: var(--cta-text);
+    border: 1px solid var(--cta-bg);
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: background-color 0.3s, opacity 0.3s;
+  }
+  
+  .header-cta-button:hover {
+    opacity: 0.9;
+  }
+
+  /* --------------------------------------------------------------------------------------------------- */
+  /* --- Elementos de Móvil (Hamburguesa) --- */
+  /* --------------------------------------------------------------------------------------------------- */
+  .mobile-menu-toggle {
+    display: none; 
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--header-text);
+    z-index: 1;
+  }
+
+  .mobile-menu-toggle svg {
+    width: 24px;
+    height: 24px;
+    stroke: currentColor;
+    stroke-width: 2;
+    fill: none;
+    display: block;
+  }
+
+
+  /* --------------------------------------------------------------------------------------------------- */
+  /* --- Estilos Off-Canvas (Menú Lateral) --- */
+  /* --------------------------------------------------------------------------------------------------- */
+  .off-canvas-menu {
+    position: fixed;
+    top: 0;
+    left: -100%; 
+    width: 80%; 
+    max-width: 300px;
+    height: 100vh;
+    background-color: #FFFFFF; 
+    z-index: 150;
+    box-shadow: 2px 0 5px rgba(0, 0, 0, 0.2);
+    transition: left 0.3s ease-in-out;
+    padding: 20px;
+    overflow-y: auto;
+  }
+  
+  .off-canvas-menu.is-active {
+    left: 0; 
+  }
+
+  /* Overlay de fondo */
+  .off-canvas-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 140;
+    display: none;
+  }
+
+  .off-canvas-overlay.is-active {
+    display: block;
+  }
+
+  /* Contenido del menú lateral */
+  .off-canvas-menu ul {
+    list-style: none;
+    padding: 0;
+    margin-top: 50px; 
+  }
+
+  .off-canvas-menu li {
+    margin-bottom: 15px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    padding-bottom: 15px;
+  }
+  
+  .off-canvas-menu a {
+    color: var(--header-text);
+    font-size: 16px;
+    text-transform: uppercase;
+    text-decoration: none;
+    display: block;
+    padding: 5px 0;
+  }
+
+  /* Botón de cierre */
+  .off-canvas-close {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    cursor: pointer;
+    background: none;
+    border: none;
+    color: var(--header-text);
+    font-size: 30px;
+    line-height: 1;
+    z-index: 151;
+  }
+  
+  /* --------------------------------------------------------------------------------------------------- */
+  /* --- Media Query: Móvil (Reajuste de Flexbox y CTA Oculto) --- */
+  /* --------------------------------------------------------------------------------------------------- */
+  @media screen and (max-width: 900px) {
+    .header-container {
+      flex-wrap: nowrap; 
+      justify-content: space-between;
+    }
+    
+    /* 1. Icono de Menú a la izquierda */
+    .mobile-menu-toggle {
+        display: block; 
+        flex: 0 0 10%;
+        order: 1;
+    }
+
+    /* 2. Logo en el Centro */
+    .header-logo-wrapper {
+        order: 2;
+        text-align: center;
+        flex: 1; 
+        max-width: none;
+    }
+    
+    /* 3. Menú de Escritorio Oculto */
+    .header-nav {
+      display: none;
+    }
+    
+    /* 4. Botón CTA Oculto en Móvil */
+    .header-cta-column {
+      display: none; /* <<<< CAMBIO: OCULTAR CTA EN MÓVIL >>>> */
+    }
+
+    /* Ajuste para que el Logo quede mejor centrado al no tener el CTA */
+    .header-logo-wrapper {
+        text-align: center;
+        margin-right: 24px; /* Compensar el espacio del ícono de menú */
+    }
+  }
+
+</style>
+
+<header class="header-clean-{{ section.id }}" role="banner">
+  <div class="header-container">
+    
+    <button class="mobile-menu-toggle" id="MobileMenuToggle-{{ section.id }}" aria-label="Abrir Menú">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="3" y1="12" x2="21" y2="12"/>
+        <line x1="3" y1="6" x2="21" y2="6"/>
+        <line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
+    </button>
+    
+    <div class="header-logo-wrapper">
+      <a href="{{ routes.root_url }}" class="header-logo-link">
+        {% if section.settings.logo != blank %}
+          <img 
+            src="{{ section.settings.logo | image_url: width: 300 }}" 
+            alt="{{ shop.name | escape }}"
+            class="logo-image"
+          >
+        {% else %}
+          {{ shop.name | default: 'LOGO' }}
+        {% endif %}
+      </a>
+    </div>
+
+    <nav class="header-nav" role="navigation">
+      {% if menu != blank %}
+        <ul>
+          {% for link in menu_items %}
+            <li><a href="{{ link.url }}">{{ link.title | escape }}</a></li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <ul>
+          <li><a href="#">SHOP</a></li>
+          <li><a href="#">ABOUT</a></li>
+          <li><a href="#">CONTACT</a></li>
+        </ul>
+      {% endif %}
+    </nav>
+    
+    <div class="header-cta-column">
+      {% if section.settings.cta_label != blank and section.settings.cta_link != blank %}
+        <a href="{{ section.settings.cta_link }}" class="header-cta-button">
+          {{ section.settings.cta_label | escape }}
+        </a>
+      {% endif %}
+    </div>
+    
+  </div>
+</header>
+
+
+<div class="off-canvas-overlay" id="OffCanvasOverlay-{{ section.id }}" aria-hidden="true"></div>
+
+<div class="off-canvas-menu" id="OffCanvasMenu-{{ section.id }}" role="dialog" aria-modal="true" aria-hidden="true">
+  
+  <button class="off-canvas-close" id="OffCanvasClose-{{ section.id }}" aria-label="Cerrar Menú">
+    &times;
+  </button>
+  
+  <nav class="off-canvas-nav">
+    {% if menu != blank %}
+      <ul>
+        {% for link in menu_items %}
+          <li><a href="{{ link.url }}">{{ link.title | escape }}</a></li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <ul>
+        <li><a href="#">SHOP</a></li>
+        <li><a href="#">ABOUT</a></li>
+        <li><a href="#">CONTACT</a></li>
+      </ul>
+    {% endif %}
+  </nav>
+
+</div>
+
+
+<script>
+  window.initMobileMenu = function(sectionId) {
+    const toggleButton = document.getElementById('MobileMenuToggle-' + sectionId);
+    const closeButton = document.getElementById('OffCanvasClose-' + sectionId);
+    const menu = document.getElementById('OffCanvasMenu-' + sectionId);
+    const overlay = document.getElementById('OffCanvasOverlay-' + sectionId);
+    const links = menu.querySelectorAll('a');
+
+    if (!toggleButton || !menu) return;
+
+    function openMenu() {
+      menu.classList.add('is-active');
+      overlay.classList.add('is-active');
+      menu.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden'; 
+    }
+
+    function closeMenu() {
+      menu.classList.remove('is-active');
+      overlay.classList.remove('is-active');
+      menu.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+    }
+
+    // Event Listeners
+    toggleButton.addEventListener('click', openMenu);
+    closeButton.addEventListener('click', closeMenu);
+    overlay.addEventListener('click', closeMenu);
+    
+    // Cerrar el menú si se hace clic en un enlace
+    links.forEach(link => {
+        link.addEventListener('click', closeMenu);
+    });
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && menu.classList.contains('is-active')) {
+        closeMenu();
+      }
+    });
+  };
+
+  // Inicialización en carga de página
+  window.addEventListener('DOMContentLoaded', function() {
+      window.initMobileMenu('{{ section.id }}');
+  });
+
+  // Inicialización en el Editor de Shopify
+  if (Shopify.designMode) {
+    document.addEventListener('shopify:section:load', function(event) {
+      if (event.detail.sectionId === '{{ section.id }}') {
+        window.initMobileMenu('{{ section.id }}');
+      }
+    });
+  }
+</script>
+
+{% schema %}
+{
+  "name": "Header Limpio",
+  "class": "header-clean-section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Estilos y Colores"
+    },
+    {
+      "type": "color",
+      "id": "header_bg_color",
+      "label": "Color de Fondo del Header",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "header_text_color",
+      "label": "Color de Texto y Íconos",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "link_hover_color",
+      "label": "Color al Pasar el Mouse (Menú)",
+      "default": "#9370DB" 
+    },
+    {
+      "type": "header",
+      "content": "Logo (Columna Izquierda)"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Cargar Logo (Opcional)"
+    },
+    {
+      "type": "range",
+      "id": "logo_max_width",
+      "min": 80,
+      "max": 200,
+      "step": 5,
+      "unit": "px",
+      "label": "Ancho Máximo del Logo",
+      "default": 120
+    },
+    {
+      "type": "header",
+      "content": "Navegación (Columna Central)"
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Menú Principal",
+      "default": "main-menu",
+      "info": "Los enlaces se usan en el menú de escritorio y en el Off-Canvas móvil."
+    },
+    {
+      "type": "range",
+      "id": "menu_font_size",
+      "min": 10,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Tamaño de Fuente del Menú",
+      "default": 14
+    },
+    {
+      "type": "header",
+      "content": "Botón CTA (Columna Derecha)"
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "Texto del Botón (Ej. Shop Now)",
+      "default": "COMPRAR AHORA"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "Enlace del Botón",
+      "default": "/collections/all"
+    },
+    {
+      "type": "color",
+      "id": "cta_bg_color",
+      "label": "Fondo del Botón",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "cta_text_color",
+      "label": "Texto del Botón",
+      "default": "#FFFFFF"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Header Limpio CTA (Off-Canvas)"
+    }
+  ]
+}
+{% endschema %}
